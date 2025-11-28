@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Giá Điện Mặt Trời - Giải Pháp Công Nghiệp V10</title>
+    <style>
+        :root {
+            --primary: #283593; /* Xanh Indigo cho doanh nghiệp */
+            --accent: #d84315;  /* Cam đậm */
+            --bg: #eceff1;
+            --white: #ffffff;
+            --text: #263238;
+        }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
+        .container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.6fr; gap: 25px; }
+        @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+        
+        h2 { text-align: center; color: var(--primary); margin-bottom: 25px; text-transform: uppercase; border-bottom: 3px solid var(--accent); display: inline-block; padding-bottom: 5px; position: relative; left: 50%; transform: translateX(-50%); }
+
+        /* Card */
+        .card { background: var(--white); padding: 25px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .card-header { font-weight: 700; border-bottom: 1px solid #cfd8dc; padding-bottom: 10px; margin-bottom: 15px; font-size: 16px; color: #455a64; text-transform: uppercase; }
+
+        /* Form */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; color: #546e7a; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #b0bec5; border-radius: 4px; box-sizing: border-box; font-size: 15px; transition: 0.3s; }
+        input:focus, select:focus { border-color: var(--primary); outline: none; background: #e8eaf6; }
+
+        .btn-calc {
+            width: 100%; padding: 16px; background: linear-gradient(135deg, var(--primary), #1a237e);
+            color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn-calc:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.15); }
+
+        /* Highlight Box - Industrial Style */
+        .system-highlight {
+            background: #e8eaf6; padding: 25px; border-radius: 8px; text-align: center; border: 2px solid var(--primary); margin-bottom: 20px; position: relative;
+        }
+        .project-tag { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--primary); color: white; padding: 4px 20px; border-radius: 4px; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+        .sys-name { font-size: 26px; font-weight: bold; color: #1a237e; margin-top: 10px; }
+        .sys-price { font-size: 36px; font-weight: 800; color: #d84315; display: block; margin: 10px 0; }
+        .sys-detail { font-size: 16px; color: #333; font-weight: 500; }
+
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+        .stat-card { background: #fafafa; padding: 12px; border: 1px solid #eee; text-align: center; border-radius: 6px; }
+        .stat-val { display: block; font-size: 18px; font-weight: bold; color: var(--primary); }
+        .stat-lbl { font-size: 11px; color: #78909c; text-transform: uppercase; margin-top: 5px; }
+
+        /* Financial Table */
+        .finance-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .finance-table td { padding: 12px 10px; border-bottom: 1px solid #eee; font-size: 14px; }
+        .val-green { color: #2e7d32; font-weight: bold; font-size: 16px; }
+
+        /* Analysis Box */
+        .analysis-box { background: #fff3e0; border-left: 5px solid #ff8f00; padding: 15px; border-radius: 4px; margin-top: 20px; font-size: 14px; text-align: justify; line-height: 1.6; }
+
+        /* Canvas */
+        .canvas-wrap { text-align: center; border: 2px dashed #90a4ae; padding: 15px; background: #fafafa; border-radius: 6px; margin-top: 15px; }
+        canvas { max-width: 100%; height: auto; }
+        .legend { font-size: 12px; color: #666; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<h2>🏭 GIẢI PHÁP ĐIỆN MẶT TRỜI CÔNG NGHIỆP (V10)</h2>
+
+<div class="container">
+    <div class="left-col">
+        <div class="card">
+            <div class="card-header">1. Thông tin Nhà xưởng / Hộ gia đình</div>
+            
+            <div class="form-group">
+                <label>Đối tượng:</label>
+                <select id="purpose" onchange="toggleInputs()">
+                    <option value="business">Nhà xưởng / Doanh nghiệp (Điện 3 Pha)</option>
+                    <option value="family">Hộ gia đình (Điện 1 Pha)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Hóa đơn tiền điện trung bình (VNĐ):</label>
+                <input type="number" id="bill" placeholder="VD: 30000000">
+            </div>
+
+            <div class="form-group">
+                <label>Mục tiêu cắt giảm (% hóa đơn):</label>
+                <select id="targetPct">
+                    <option value="0.5">50% (Khuyến nghị cho xưởng)</option>
+                    <option value="0.7">70% (Tối đa hóa)</option>
+                    <option value="0.9">90% (Cần diện tích mái cực lớn)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Thời gian hoạt động chính:</label>
+                <select id="habit">
+                    <option value="day">Ban ngày (Hòa lưới - ROI tốt nhất)</option>
+                    <option value="mixed">Hỗn hợp (Hybrid)</option>
+                    <option value="night">Ban đêm (Hybrid Công nghiệp)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">2. Kích thước mái nhà xưởng</div>
+            <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                    <label>Chiều Dài (m):</label>
+                    <input type="number" id="roofL" placeholder="VD: 20">
+                </div>
+                <div>
+                    <label>Chiều Rộng (m):</label>
+                    <input type="number" id="roofW" placeholder="VD: 10">
+                </div>
+            </div>
+            <button class="btn-calc" onclick="calculateSystem()">LẬP DỰ ÁN ĐẦU TƯ</button>
+        </div>
+    </div>
+
+    <div class="right-col" id="result-section" style="display:none;">
+        <div class="card">
+            <div class="card-header">3. Dự án đề xuất</div>
+            
+            <div class="system-highlight">
+                <span class="project-tag" id="project-type">DỰ ÁN DOANH NGHIỆP</span>
+                <div class="sys-name" id="pkg-name">...</div>
+                <span class="sys-price" id="pkg-price">0 đ</span>
+                <div class="sys-detail" id="pkg-detail">...</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-val" id="stat-kwh-usage" style="color:#333">0</span>
+                    <span class="stat-lbl">Tiêu thụ (kWh)</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-val" id="stat-kwp">0</span>
+                    <span class="stat-lbl">Tổng công suất</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-val" id="stat-yield" style="color:#2e7d32">0</span>
+                    <span class="stat-lbl">Sản lượng/tháng</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-val" id="stat-roi" style="color:#e65100">0</span>
+                    <span class="stat-lbl">Năm hoàn vốn</span>
+                </div>
+            </div>
+
+            <table class="finance-table">
+                <tr>
+                    <td>💰 Tiết kiệm dự kiến/tháng:</td>
+                    <td align="right" class="val-green" id="tbl-saving">0 đ</td>
+                </tr>
+                <tr>
+                    <td>📉 Hóa đơn mới còn lại:</td>
+                    <td align="right" style="color:#c62828; font-weight:bold" id="tbl-newbill">0 đ</td>
+                </tr>
+                 <tr>
+                    <td>💎 Tổng tiết kiệm 5 năm:</td>
+                    <td align="right" style="font-weight:bold; color:#283593" id="tbl-5year">0 đ</td>
+                </tr>
+            </table>
+
+            <div class="analysis-box" id="analysis-text">...</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">4. Layout mái (Panel 585W: 2.3m x 1.13m)</div>
+            <div class="canvas-wrap">
+                <canvas id="roofCanvas" width="500" height="300"></canvas>
+            </div>
+            <div class="legend">
+                <span style="display:inline-block; width:10px; height:10px; background:#00838f;"></span> Tấm pin
+                &nbsp;|&nbsp; 
+                <span style="display:inline-block; width:10px; height:2px; background:#fff; border:1px solid #ccc;"></span> Khe kỹ thuật 25cm
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- DATABASE ---
+    const PACKAGES = [
+        { code: "G350",   kwp: 0.35,  price: 4436530,   type: 'micro', name: "Micro G350" },
+        { code: "G800",   kwp: 0.8,   price: 7973060,   type: 'micro', name: "Micro G800" },
+        { code: "ON3",    kwp: 7.08,  price: 63000000,  type: 'ongrid', name: "ON3 (1 Pha)" },
+        { code: "HY3-50", kwp: 7.08,  price: 106000000, type: 'hybrid', name: "HY3-50 (1 Pha)" },
+        { code: "ON6",    kwp: 12.39, price: 107000000, type: 'ongrid', name: "ON6 (3 Pha)" },
+        { code: "HY6-50", kwp: 12.39, price: 165000000, type: 'hybrid', name: "HY6-50 (3 Pha)" },
+        { code: "HY6-60", kwp: 14.75, price: 193314298, type: 'hybrid', name: "HY6-60 (3 Pha)" },
+        { code: "HY6-80", kwp: 12.39, price: 201000000, type: 'hybrid', name: "HY6-80 (3 Pha)" }
+    ];
+
+    const PANEL = { w: 1.13, h: 2.3, power: 0.585 };
+    const CONST = {
+        elec_price: 2800, // Giá điện SX trung bình thấp hơn sinh hoạt xíu
+        yield_factor: 110, 
+        margin: 0.5,
+        row_gap: 0.25
+    };
+
+    function formatMoney(n) { return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(n); }
+
+    function calculateSystem() {
+        let purpose = document.getElementById('purpose').value;
+        let bill = parseFloat(document.getElementById('bill').value);
+        let targetPct = parseFloat(document.getElementById('targetPct').value);
+        let habit = document.getElementById('habit').value;
+        let roofL = parseFloat(document.getElementById('roofL').value);
+        let roofW = parseFloat(document.getElementById('roofW').value);
+
+        if(!bill || !roofL || !roofW) { alert("Nhập thiếu thông tin!"); return; }
+
+        let kwhUsage = Math.round(bill / CONST.elec_price);
+        
+        // --- LOGIC CÔNG NGHIỆP (MỚI) ---
+        // 1. Tính công suất mục tiêu (Target Capacity)
+        // Với xưởng 30tr, không nên lắp bù 100% vì rủi ro thừa điện. Chỉ nên lắp 50-70%.
+        let targetKwp = (kwhUsage * targetPct) / CONST.yield_factor;
+
+        let selectedPackage = null;
+        let comboQty = 1;
+        let isIndustrial = false;
+
+        // Xử lý hệ thống nhỏ (Gia đình)
+        if (targetKwp <= 15) {
+             let type = habit === 'night' ? 'hybrid' : 'ongrid';
+             if (habit === 'mixed') type = 'hybrid'; // Ưu tiên hybrid nếu mixed
+             if (targetKwp < 3) type = 'micro';
+
+             let pool = PACKAGES.filter(p => p.type === type);
+             pool.sort((a,b) => Math.abs(a.kwp - targetKwp) - Math.abs(b.kwp - targetKwp));
+             selectedPackage = pool[0];
+             
+             // Fix logic chọn gói đúng theo V9
+             if (habit === 'mixed' && targetKwp > 10) {
+                 let hy60 = PACKAGES.find(p => p.name.includes('HY6-60'));
+                 if(hy60) selectedPackage = hy60;
+             }
+             if (habit === 'night' && targetKwp > 10) {
+                 let hy80 = PACKAGES.find(p => p.name.includes('HY6-80'));
+                 if(hy80) selectedPackage = hy80;
+             }
+        } 
+        // Xử lý hệ thống LỚN (Công nghiệp - Ghép Combo)
+        else {
+            isIndustrial = true;
+            // Chọn gói cơ sở để nhân bản
+            let basePackCode = (habit === 'day') ? "ON6" : "HY6-50"; 
+            if (habit === 'mixed') basePackCode = "HY6-60";
+            if (habit === 'night') basePackCode = "HY6-80";
+
+            let basePack = PACKAGES.find(p => p.code === basePackCode);
+            
+            // Tính số lượng Combo cần thiết
+            comboQty = Math.round(targetKwp / basePack.kwp);
+            if (comboQty < 2) comboQty = 2; // Tối thiểu 2 bộ nếu đã vào logic này
+
+            selectedPackage = {
+                name: `HỆ THỐNG ${comboQty} x ${basePack.name}`,
+                kwp: basePack.kwp * comboQty,
+                price: basePack.price * comboQty * 0.95, // Chiết khấu 5% cho dự án lớn
+                type: basePack.type
+            };
+        }
+
+        // --- TÍNH TOÁN KỸ THUẬT ---
+        let totalKwp = selectedPackage.kwp;
+        let totalPanels = Math.ceil(totalKwp / PANEL.power);
+        
+        // Kiểm tra mái
+        let uL = roofL - 2*CONST.margin;
+        let uW = roofW - 2*CONST.margin;
+        function calcMaxPanels(dimX, dimY, pW, pH) {
+            let cols = Math.floor(dimX / pW);
+            let rows = Math.floor((dimY + CONST.row_gap) / (pH + CONST.row_gap));
+            return { count: cols * rows, cols: cols, rows: rows };
+        }
+        let l1 = calcMaxPanels(uL, uW, PANEL.w, PANEL.h);
+        let l2 = calcMaxPanels(uL, uW, PANEL.h, PANEL.w);
+        let maxPanels = Math.max(l1.count, l2.count);
+        let orientation = l1.count >= l2.count ? 'portrait' : 'landscape';
+
+        let roofWarning = "";
+        if (totalPanels > maxPanels) {
+            roofWarning = `<br><span style="color:red; font-weight:bold">⚠️ CẢNH BÁO: Mái nhà xưởng chỉ lắp được ${maxPanels} tấm (${(maxPanels*PANEL.power).toFixed(1)} kWp). Cần ${totalPanels} tấm để đạt mục tiêu.</span>`;
+        }
+
+        // --- TÍNH TÀI CHÍNH ---
+        let monthlyYield = totalKwp * CONST.yield_factor;
+        // Với xưởng, dùng ban ngày nhiều nên gần như tiêu thụ hết 100% điện sinh ra
+        let monthlySaving = Math.min(monthlyYield * CONST.elec_price, bill);
+        let roi = selectedPackage.price / (monthlySaving * 12);
+
+        // --- HIỂN THỊ ---
+        document.getElementById('result-section').style.display = 'block';
+        document.getElementById('project-type').innerText = isIndustrial ? "DỰ ÁN DOANH NGHIỆP" : "COMBO HỘ GIA ĐÌNH";
+        document.getElementById('project-type').style.background = isIndustrial ? "#283593" : "#00838f";
+
+        document.getElementById('pkg-name').innerText = selectedPackage.name;
+        document.getElementById('pkg-price').innerText = formatMoney(selectedPackage.price);
+        document.getElementById('pkg-detail').innerText = `Tổng công suất: ${totalKwp.toFixed(2)} kWp | Số lượng tấm pin: ~${totalPanels} tấm`;
+
+        document.getElementById('stat-kwh-usage').innerText = kwhUsage;
+        document.getElementById('stat-kwp').innerText = totalKwp.toFixed(2) + " kWp";
+        document.getElementById('stat-yield').innerText = Math.round(monthlyYield);
+        document.getElementById('stat-roi').innerText = roi.toFixed(1);
+
+        document.getElementById('tbl-saving').innerText = formatMoney(monthlySaving);
+        document.getElementById('tbl-newbill').innerText = formatMoney(Math.max(0, bill - monthlySaving));
+        document.getElementById('tbl-5year').innerText = formatMoney(monthlySaving * 60);
+
+        let industrialAdvice = "";
+        if (isIndustrial) {
+            industrialAdvice = `Do nhu cầu công suất lớn (${totalKwp.toFixed(2)} kWp), chúng tôi đề xuất phương án <b>ghép song song ${comboQty} hệ thống Inverter</b> (Parallel). Giải pháp này giúp hệ thống hoạt động ổn định, nếu 1 máy bảo trì thì các máy còn lại vẫn chạy bình thường.`;
+        }
+
+        document.getElementById('analysis-text').innerHTML = `
+            <b>📝 Phân tích dự án:</b><br>
+            - Với hóa đơn <b>${formatMoney(bill)}</b>, anh/chị cần một hệ thống công suất lớn để cắt giảm chi phí.<br>
+            - ${industrialAdvice}<br>
+            - Hệ thống sẽ giúp cắt giảm khoảng <b>${(monthlySaving/bill*100).toFixed(0)}%</b> hóa đơn tiền điện hàng tháng.<br>
+            ${roofWarning}
+        `;
+
+        drawRoof(roofL, roofW, CONST.margin, orientation, totalPanels, uL, uW);
+    }
+
+    function drawRoof(L, W, margin, orient, numPanels, uL, uW) {
+        const cvs = document.getElementById('roofCanvas');
+        const ctx = cvs.getContext('2d');
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+        let pad = 20;
+        let scale = Math.min((cvs.width - 2*pad)/L, (cvs.height - 2*pad)/W);
+        let startX = (cvs.width - L*scale)/2;
+        let startY = (cvs.height - W*scale)/2;
+
+        ctx.fillStyle = '#eceff1'; ctx.fillRect(startX, startY, L*scale, W*scale);
+        ctx.strokeStyle = '#90a4ae'; ctx.strokeRect(startX, startY, L*scale, W*scale);
+
+        let safeX = startX + margin*scale;
+        let safeY = startY + margin*scale;
+        ctx.setLineDash([5, 3]); ctx.strokeStyle = '#b0bec5';
+        ctx.strokeRect(safeX, safeY, uL*scale, uW*scale);
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#1565c0'; ctx.strokeStyle = '#0d47a1';
+        let pW = (orient === 'portrait' ? PANEL.w : PANEL.h) * scale;
+        let pH = (orient === 'portrait' ? PANEL.h : PANEL.w) * scale;
+        let gap = CONST.row_gap * scale;
+
+        let cols = Math.floor(uL / (orient === 'portrait' ? PANEL.w : PANEL.h));
+        let rows = Math.floor((uW + CONST.row_gap) / ((orient === 'portrait' ? PANEL.h : PANEL.w) + CONST.row_gap));
+
+        let count = 0;
+        for(let r=0; r<rows; r++) {
+            for(let c=0; c<cols; c++) {
+                if(count >= numPanels) break;
+                ctx.fillRect(safeX + c*pW + 1, safeY + r*(pH+gap) + 1, pW-2, pH-2);
+                count++;
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
